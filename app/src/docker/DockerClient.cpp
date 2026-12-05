@@ -288,7 +288,11 @@ bool DockerClient::PullImage(const std::string& imageName) {
     if (!m_client) return false;
     // URL encode the image name
     std::string path = "/images/create?fromImage=" + imageName;
+    // Pulls are long operations: raise the shared 5s read timeout while
+    // pulling and restore it afterwards for ping/list calls.
+    m_client->set_read_timeout(300, 0);
     auto res = m_client->Post(path);
+    m_client->set_read_timeout(5, 0);
     return res && (res->status == 200);
 }
 
